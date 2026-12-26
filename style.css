@@ -2,7 +2,8 @@
   color-scheme:light dark;
   --desk:light-dark(#E9D9C4,#24170F);
   --desk2:light-dark(#DCC4A6,#3A2618);
-  --ink:light-dark(#4A2E1E,#F3E6D6);
+  --ink:#FFF3E2;
+  --wood:light-dark(#8A5A3B,#5A3A26);--wood2:light-dark(#76492E,#462C1C);
   --brown:#7A5236;--brown-d:#4A2E1E;--leather:#6B4429;
   --kraft:#C39A6B;--cream:#F7EFE1;--cream-d:#EFE3CF;--line:#E3D3BC;
   --blush:#F2CFCF;--lav:#E3D5F5;--mint:#C8EAD9;--peach:#FFD3B6;--baby:#D2E4F6;
@@ -11,8 +12,14 @@
 }
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-html{background:var(--desk2)}
-body{min-height:100%;background:radial-gradient(ellipse at 30% 0,var(--desk) 0,var(--desk2) 70%) no-repeat var(--desk2);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{background:var(--wood2)}
+body{min-height:100%;background:
+  radial-gradient(ellipse at 50% 35%,rgba(255,220,170,.22),transparent 60%),
+  radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(20,10,4,.45)),
+  repeating-linear-gradient(180deg,transparent 0 178px,rgba(30,15,6,.35) 178px 180px,rgba(255,230,200,.08) 180px 181px),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .09' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .04 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='600' height='300' filter='url(%23w)'/%3E%3C/svg%3E"),
+  linear-gradient(90deg,var(--wood2),var(--wood) 35%,var(--wood2) 70%,var(--wood));
+  background-attachment:fixed;color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #B98AD8;outline-offset:2px}
@@ -46,7 +53,7 @@ button{cursor:pointer}
 
 /* ---------- sign in & cover stage ---------- */
 .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;gap:22px;perspective:1800px}
-.stage .hint{font-family:var(--hand);font-size:22px;text-align:center;max-width:30ch}
+.stage .hint{font-family:var(--hand);font-size:24px;text-shadow:0 1px 2px rgba(0,0,0,.4);text-align:center;max-width:30ch}
 .signin-note{font-size:14px;opacity:.8;text-align:center;max-width:38ch}
 
 .cover{position:relative;width:min(380px,82vw);aspect-ratio:3/4.1;border-radius:6px 16px 16px 6px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 22px 40px rgba(40,20,8,.35),0 4px 10px rgba(40,20,8,.25);transform-origin:left center;transition:transform 1s cubic-bezier(.6,.05,.3,1),opacity .6s .6s;border:0;padding:0;display:block;text-align:left}
@@ -206,9 +213,49 @@ button.cover{cursor:pointer}
 
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--brown-d);color:#FFF6EA;padding:10px 18px;border-radius:999px;font-weight:700;z-index:80;transition:transform .3s;max-width:90vw;text-align:center}
 #toast.show{transform:translateX(-50%)}
+
+/* ---------- book lying shut on the desk ---------- */
+.stage{position:relative;overflow:hidden}
+.lying{position:relative;transform:rotateX(26deg) rotateZ(-5deg);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);filter:drop-shadow(10px 24px 18px rgba(20,8,2,.55))}
+.lying .cover{box-shadow:3px 3px 0 #EFE3CF,5px 5px 0 #E2D2B6,7px 7px 0 #EFE3CF,9px 9px 0 #D9C6A6,10px 11px 0 var(--brown-d)}
+.lying:hover{transform:rotateX(20deg) rotateZ(-4deg) translateY(-6px)}
+.lying.rise{transform:none}
+.lying.rise .ribbon{opacity:0}
+.prop{position:absolute;pointer-events:none;filter:drop-shadow(4px 8px 6px rgba(20,8,2,.45))}
+.pencil{width:220px;height:14px;border-radius:2px 7px 7px 2px;background:linear-gradient(180deg,#F7D774,#E8B93A 50%,#C9962A);transform:rotate(28deg);right:6%;bottom:16%}
+.pencil::before{content:"";position:absolute;left:-26px;top:0;border-right:26px solid #E9C9A0;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.pencil::after{content:"";position:absolute;right:-16px;top:0;width:16px;height:14px;border-radius:0 6px 6px 0;background:linear-gradient(90deg,#B8B8B8 0 5px,#F2A7B4 5px)}
+.mug{left:5%;top:12%}
+@media(max-width:700px){.prop{opacity:.6}.pencil{width:150px;bottom:6%}.mug{top:4%;left:-20px}}
+
+/* ---------- ribbon bookmark ---------- */
+.ribbon{position:absolute;z-index:-1;right:22%;bottom:-62px;width:26px;height:90px;border:0;padding:0;cursor:pointer;background:linear-gradient(90deg,#C76F82,#E9A2B1 45%,#C76F82);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);transition:transform .25s,opacity .3s;transform-origin:top}
+.ribbon:hover{transform:translateY(6px) rotate(-3deg)}
+.ribbon span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.book .ribbon{z-index:1;bottom:-58px;right:18%}
+.book .ribbon::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:rgba(0,0,0,.18)}
+.page-nav{margin-top:52px}
+
+/* ---------- page curl ---------- */
+.book{transform-style:preserve-3d}
+.sheet.flip{position:absolute;z-index:3;margin:0;transform-origin:left center;will-change:transform;pointer-events:none}
+.sheet.flip::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(270deg,rgba(60,30,10,.35),rgba(255,255,255,.25) 12%,transparent 35%);opacity:0;animation:inherit;animation-name:shade}
+.flip.curl-next{animation:curlNext .75s cubic-bezier(.45,.05,.55,.95) both}
+.flip.curl-prev{animation:curlPrev .75s cubic-bezier(.45,.05,.55,.95) both}
+@keyframes curlNext{0%{transform:rotateY(0)}40%{transform:rotateY(-55deg) skewY(-2deg);box-shadow:-30px 10px 40px rgba(0,0,0,.25)}100%{transform:rotateY(-180deg) skewY(0)}}
+@keyframes curlPrev{0%{transform:rotateY(-180deg)}60%{transform:rotateY(-55deg) skewY(-2deg);box-shadow:-30px 10px 40px rgba(0,0,0,.25)}100%{transform:rotateY(0)}}
+@keyframes shade{50%{opacity:1}}
+.sheet.under::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(40,20,8,.28),transparent 60%);animation:underShade .75s both}
+@keyframes underShade{to{opacity:0}}
+
+/* ---------- tear it out ---------- */
+.sheet.tearing{animation:tear 1s cubic-bezier(.5,0,.75,.4) forwards;clip-path:polygon(4% 0,7% 3%,3% 6%,6% 10%,2% 14%,5% 18%,3% 23%,7% 27%,4% 32%,6% 37%,2% 41%,5% 46%,3% 51%,7% 55%,4% 60%,6% 65%,2% 69%,5% 74%,3% 79%,7% 83%,4% 88%,6% 93%,3% 97%,5% 100%,100% 100%,100% 0)}
+@keyframes tear{0%{transform:none}18%{transform:translateX(8px) rotate(1.5deg)}30%{transform:translateX(4px) rotate(-1deg)}100%{transform:translate(60px,110vh) rotate(22deg);opacity:.7}}
+.stub{position:absolute;left:30px;top:12px;bottom:16px;width:clamp(14px,4%,30px);z-index:2;background:var(--cream);clip-path:polygon(0 0,60% 0,100% 3%,40% 6%,90% 10%,30% 14%,80% 18%,40% 23%,100% 27%,50% 32%,80% 37%,20% 41%,70% 46%,40% 51%,100% 55%,50% 60%,80% 65%,20% 69%,70% 74%,40% 79%,100% 83%,50% 88%,80% 93%,40% 97%,60% 100%,0 100%)}
+
 #print{display:none}
 
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.lying{transform:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- printing / save as PDF ---------- */
 @media print{

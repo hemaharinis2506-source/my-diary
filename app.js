@@ -127,14 +127,34 @@ const coverStyleAttr = s => s.coverStyle === "solid" ? ` style="background-color
 function renderCover() {
   S.view = "cover";
   const s = S.settings;
-  app.innerHTML = `<div class="stage">
-    <button class="cover ${esc(s.coverStyle)}" id="cv"${coverStyleAttr(s)} aria-label="Open your diary">${coverInner(s)}</button>
-    <p class="hint">Tap the cover to open</p>
+  app.innerHTML = `<div class="stage">${deskProps()}
+    <div class="lying" id="ly">
+      <button class="cover ${esc(s.coverStyle)}" id="cv"${coverStyleAttr(s)} aria-label="Open your diary">${coverInner(s)}</button>
+      <button class="ribbon" id="rb" title="Go to my latest page"><span>Go to my latest page</span></button>
+    </div>
+    <p class="hint">Tap the cover to open, or pull the ribbon for your latest page</p>
   </div>`;
-  $("#cv").onclick = () => {
-    $("#cv").classList.add("opening");
-    setTimeout(() => renderRead(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750);
+  const open = () => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    S.idx = S.entries.length - 1;
+    $("#ly").classList.add("rise");
+    setTimeout(() => $("#cv").classList.add("opening"), reduce ? 0 : 420);
+    setTimeout(() => renderRead(true), reduce ? 0 : 1150);
   };
+  $("#cv").onclick = open;
+  $("#rb").onclick = open;
+}
+
+function deskProps() {
+  return `<span class="prop pencil" aria-hidden="true"></span>
+    <span class="prop mug" aria-hidden="true"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="56" cy="60" r="44" fill="#F7EFE1"/><circle cx="56" cy="60" r="35" fill="#6B3F22"/><circle cx="56" cy="60" r="35" fill="none" stroke="#4A2A16" stroke-width="3"/><path d="M98 48q18 12 0 26" fill="none" stroke="#F7EFE1" stroke-width="9" stroke-linecap="round"/><ellipse cx="46" cy="50" rx="10" ry="5" fill="#8C5A36" opacity=".6"/></svg></span>`;
+}
+function goLatest() {
+  if (!S.entries.length) return;
+  const last = S.entries.length - 1;
+  if (S.idx === last) return toast("This is your latest page");
+  if (S.idx === last - 1) return turn(1);
+  S.idx = last; renderRead(false, 1); window.scrollTo({ top: 0 });
 }
 
 // ---------------- setup (first time, and "change cover") ----------------
@@ -224,7 +244,7 @@ function renderRead(fresh, dir) {
   const e = S.entries[S.idx];
   const n = S.entries.length;
   app.innerHTML = `${bar()}<main class="desk">
-    <div class="book"><div class="edges"></div>
+    <div class="book"><div class="edges"></div>${e ? `<button class="ribbon" id="rb" title="Go to my latest page"><span>Go to my latest page</span></button>` : ""}
       <article class="sheet ${fresh || dir ? "enter" : ""}" id="sheet">${!S.loaded ? `<div class="empty"><p>Finding your pages…</p></div>` : e ? entryHTML(e) : `<div class="empty">${doodle("sparkle", "#FFE3A0", 70)}<h2>Your first page</h2><p>is waiting for you. Write about today, or any day you remember.</p><button class="btn" id="first">${icon("pen")} Write a page</button></div>`}</article>
     </div>
     ${e ? `<nav class="page-nav">
@@ -242,6 +262,7 @@ function renderRead(fresh, dir) {
   $("#prev").onclick = () => turn(-1);
   $("#next").onclick = () => turn(1);
   $("#edit").onclick = () => renderEdit(e);
+  $("#rb").onclick = goLatest;
   let sx = 0, sy = 0;
   const sh = $("#sheet");
   sh.addEventListener("touchstart", ev => { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
@@ -250,14 +271,38 @@ function renderRead(fresh, dir) {
     if (Math.abs(dx) > 70 && Math.abs(dy) < 50) turn(dx < 0 ? 1 : -1);
   });
 }
+let turning = false;
+// The page curls over the spiral binding like a real page.
 function turn(d) {
   const ni = S.idx + d;
-  if (ni < 0 || ni >= S.entries.length) return;
-  const sh = $("#sheet");
+  if (turning || ni < 0 || ni >= S.entries.length) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  sh.classList.remove("enter");
-  sh.classList.add(d > 0 ? "turn-next" : "turn-prev");
-  setTimeout(() => { S.idx = ni; renderRead(false, d); window.scrollTo({ top: 0 }); }, reduce ? 0 : 480);
+  if (reduce) { S.idx = ni; renderRead(false); return; }
+  turning = true;
+  const old = $("#sheet");
+  const pos = { top: old.offsetTop, left: old.offsetLeft, width: old.offsetWidth, height: old.offsetHeight };
+  const flip = (html, cls) => {
+    const f = document.createElement("article");
+    f.className = "sheet flip " + cls;
+    f.style.cssText = `top:${pos.top}px;left:${pos.left}px;width:${pos.width}px;min-height:${pos.height}px`;
+    f.innerHTML = html;
+    $(".book").append(f);
+    fillPhotos(f);
+    return f;
+  };
+  const done = () => { turning = false; window.scrollTo({ top: 0, behavior: "smooth" }); };
+  if (d > 0) {
+    const oldHTML = old.innerHTML;
+    S.idx = ni; renderRead(false);
+    $("#sheet").classList.add("under");
+    const f = flip(oldHTML, "curl-next");
+    f.addEventListener("animationend", () => { f.remove(); done(); }, { once: true });
+  } else {
+    old.classList.add("under");
+    const f = flip(entryHTML(S.entries[ni]), "curl-prev");
+    f.addEventListener("animationend", () => { S.idx = ni; renderRead(false); done(); }, { once: true });
+  }
+  setTimeout(() => { if (turning) { turning = false; if (S.idx !== ni) { S.idx = ni; renderRead(false); } } }, 1500);
 }
 document.addEventListener("keydown", ev => {
   if (S.view !== "read" || $(".scrim") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
@@ -317,7 +362,7 @@ function renderEdit(entry) {
     <label class="cap" for="gr">Grateful for</label>
     <textarea class="write small ruled" id="gr" placeholder="Three little things…">${esc(cur.grateful)}</textarea>
     <div class="edit-actions">
-      ${isNew ? `<button class="btn soft" id="cancel">Cancel</button>` : `<button class="btn danger" id="del">Delete page</button>`}
+      ${isNew ? `<button class="btn soft" id="cancel">Cancel</button>` : `<button class="btn danger" id="del">Tear out page</button>`}
       <span class="savestate" id="ss"></span>
       <button class="btn" id="done">Done</button>
     </div>
@@ -365,16 +410,23 @@ function renderEdit(entry) {
     else cur = null;
     renderRead(false);
   };
-  if ($("#del")) $("#del").onclick = () => confirmBox("Delete this page?", "This page and its photos will be removed for good.", "Delete", async () => {
+  if ($("#del")) $("#del").onclick = () => confirmBox("Tear out this page?", "It will be gone for good, with its photos. If you might want it back one day, download a copy first from More.", "Tear it out", async () => {
     stopDictation(); clearTimeout(saveT); saveT = null;
     const e = cur; cur = null;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const sh = $(".sheet"), bk = $(".book");
+      const stub = document.createElement("div"); stub.className = "stub"; bk.append(stub);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      sh.classList.remove("enter"); sh.classList.add("tearing");
+      await new Promise(r => setTimeout(r, 1000));
+    }
     try {
       await store.deleteEntry(e.id);
       for (const p of e.photos || []) store.deletePhoto(p).catch(() => {});
       try { localStorage.removeItem(draftKey(e)); } catch { }
       S.entries = S.entries.filter(x => x.id !== e.id);
       S.idx = Math.min(S.idx, S.entries.length - 1);
-      toast("Page deleted");
+      toast("Page torn out");
     } catch (err) { console.error(err); toast("Couldn't delete. Try again."); }
     renderRead(false);
   });

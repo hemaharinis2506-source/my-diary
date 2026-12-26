@@ -1,6 +1,6 @@
 # My Diary
 
-A private, handwritten-style diary for phone and laptop: Google sign-in, moods, photos, voice typing, calendar, search, PDF/print, backdated pages, lock code and backups.
+A private, handwritten-style diary for phone and laptop: a book lying on a desk that opens when tapped, curling page turns, a ribbon to the latest page, "tear out" to remove a page, Google sign-in, moods, photos, voice typing, calendar, search, PDF/print, backdated pages, lock code and backups.
 
 - Live site: https://hemaharinis2506-source.github.io/my-diary/
 - Try it without signing in (saved only in that browser): add `?demo` to the address.
